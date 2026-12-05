@@ -62,3 +62,23 @@ Prompt and Skill hashes are written into run events. Per-call records include re
 ## Deliberate Non-Goals
 
 The core profile does not add Supervisor-style delegation, RAG, a vector database, MCP, Redis, Celery, voice, or vision. Those technologies do not improve the learning loop enough to justify their operational cost. The project instead demonstrates long-running interactive and autonomous Agent entrypoints, controlled state transitions, recoverability, owner isolation, and observable model/tool usage.
+
+## Provider diagnostic error precedence
+
+```mermaid
+flowchart LR
+    CLI["doctor --live"] --> Probe["CapabilityDoctor.run_live"]
+    Probe --> Structured["Structured output: 401 / 403"]
+    Structured --> Streaming["Streaming: later failure"]
+    Streaming --> Error["Preserve authentication / permission error"]
+    Error --> Report["Report unavailable + actionable hint"]
+    Error --> Store["_save: provider_capabilities.error"]
+    Store --> Routes["ModelGateway._candidate_aliases excludes provider"]
+```
+
+The report keeps a recognized authentication or permission error when a later
+probe raises an unrelated exception. Without that rule, the stream error can
+replace a structured-output 401/403 and accidentally restore a failed provider.
+A later authentication error still takes precedence over an ordinary earlier
+capability error. A successful future diagnostic run can clear the stored error.
+Tests replace all provider clients and adapters; they do not perform live checks.
