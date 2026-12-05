@@ -16,6 +16,9 @@ The repository Pyright gate currently targets the new Runtime, auth, backup, con
 the legacy service and provider adapters remain covered by pytest/Ruff while their older dynamic
 dictionary boundaries are migrated incrementally.
 
+`--days` and `LEARNINGLOOP_RAW_MESSAGE_RETENTION_DAYS` must be positive integers.
+Invalid values are rejected before any message or event is removed.
+
 ## Current Live Gate Result
 
 - 生产运行使用官方 DeepSeek Flash/Pro；模型和 Key 通过 `LEARNINGLOOP_DEEPSEEK_*` 注入，日志只记录 provider alias。

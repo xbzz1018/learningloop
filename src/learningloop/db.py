@@ -1138,6 +1138,8 @@ class Database:
         )
 
     def cleanup(self, retention_days: int) -> dict[str, int]:
+        if not isinstance(retention_days, int) or isinstance(retention_days, bool) or retention_days <= 0:
+            raise ValueError("retention_days must be a positive integer")
         cutoff = (datetime.now(UTC) - timedelta(days=retention_days)).isoformat()
         with self._lock, self._connect() as conn:
             messages = conn.execute("DELETE FROM messages WHERE created_at<?", (cutoff,)).rowcount
