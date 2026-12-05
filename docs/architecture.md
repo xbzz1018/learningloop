@@ -77,3 +77,17 @@ flowchart LR
 The CLI validates an explicit retention interval before `main` constructs the
 database. `Settings` validates the default; `Database.cleanup` also protects
 direct callers. Invalid input never reaches record deletion.
+
+## Backup file identity
+
+```mermaid
+flowchart LR
+    CLI["backup create / restore --confirm"] --> Identity["backup.py: resolve paths + samefile"]
+    Identity -->|"same file"| Reject["BackupError before SQLite connect"]
+    Identity -->|"distinct files"| Copy["SQLite backup API"]
+    Copy --> Integrity["PRAGMA integrity_check"]
+```
+
+`backup_database` and confirmed `restore_database` share the file identity
+check before opening connections. Normalized aliases and existing hard links
+are rejected; an absent, distinct destination remains a supported target.
