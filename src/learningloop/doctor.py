@@ -124,7 +124,9 @@ class CapabilityDoctor:
                             if result["error"] not in {"AuthenticationError", "PermissionDeniedError"}:
                                 result["error"] = f"web_search:{type(search_exc).__name__}"
                 except Exception as exc:  # noqa: BLE001
-                    result["error"] = self._error_code(exc, "provider")
+                    # Later probe failures must not hide a known authentication failure.
+                    if result["error"] not in {"AuthenticationError", "PermissionDeniedError"}:
+                        result["error"] = self._error_code(exc, "provider")
                 finally:
                     await client.close()
                 if result["error"] in {"AuthenticationError", "PermissionDeniedError"}:
