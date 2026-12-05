@@ -5,7 +5,7 @@
 - `learningloop doctor`: show provider aliases, models, and configuration without calling the network.
 - `learningloop doctor --live`: run the bounded model compatibility gate and store capability results.
 - `learningloop serve`: start the local FastAPI application.
-- `learningloop cleanup`: delete operational messages/events older than 90 days and attempt a lock-safe SQLite WAL checkpoint. A running server may defer the checkpoint.
+- `learningloop cleanup`: delete operational messages and events older than `LEARNINGLOOP_RAW_MESSAGE_RETENTION_DAYS` (90 days by default). For a one-time, 120-day cutoff, use `learningloop cleanup --days 120`. The command reports how many messages and events it deleted and attempts a passive SQLite WAL checkpoint.
 - `learningloop users create <username>`: create a private account without exposing the password in shell history.
 - `learningloop backup create --output <path>`: create a consistent SQLite backup.
 - `learningloop backup restore --input <path> --confirm`: restore after stopping the service and require an explicit confirmation.

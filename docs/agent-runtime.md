@@ -52,4 +52,6 @@ GET /api/v1/sessions/{session_id}/agent-status
 GET /api/v1/usage/agents
 ```
 
-Trace 返回运行角色、阶段事件、结构化产物和模型调用摘要，便于区分前台交互与后台主动任务。
+可用 `GET /api/v1/sessions/{session_id}/agent-status?limit=5` 查询会话状态和最近 5 次运行。`limit` 默认 `20`，允许 `1` 到 `100`。
+
+`active_run_id` 是当前正在处理的运行 ID，`latest` 是最近一条运行记录。取得运行 ID 后，请求 `/api/v1/runs/{run_id}/trace` 查看 `run`、`events`、`artifacts` 和 `model_calls`，分别对应运行记录、事件、结构化产物与模型调用摘要。
