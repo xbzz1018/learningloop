@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import BaseModel, SecretStr, field_validator
+from pydantic import BaseModel, PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     daily_output_limit: int = 300_000
     daily_call_limit: int = 150
     development_cost_limit_usd: float = 5.0
-    raw_message_retention_days: int = 90
+    raw_message_retention_days: PositiveInt = 90
     max_recent_messages: int = 8
     working_memory_tokens: int = 32_000
     summary_max_tokens: int = 1_500

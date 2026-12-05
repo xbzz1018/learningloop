@@ -62,3 +62,18 @@ Prompt and Skill hashes are written into run events. Per-call records include re
 ## Deliberate Non-Goals
 
 The core profile does not add Supervisor-style delegation, RAG, a vector database, MCP, Redis, Celery, voice, or vision. Those technologies do not improve the learning loop enough to justify their operational cost. The project instead demonstrates long-running interactive and autonomous Agent entrypoints, controlled state transitions, recoverability, owner isolation, and observable model/tool usage.
+
+## Maintenance command validation
+
+```mermaid
+flowchart LR
+    CLI["cleanup --days N"] --> Parser["CLI: positive integer"]
+    Env["Configured retention"] --> Settings["Settings: positive integer"]
+    Parser --> Cleanup["Database.cleanup: reject nonpositive days"]
+    Settings --> Cleanup
+    Cleanup --> History["Delete only messages/events older than cutoff"]
+```
+
+The CLI validates an explicit retention interval before `main` constructs the
+database. `Settings` validates the default; `Database.cleanup` also protects
+direct callers. Invalid input never reaches record deletion.

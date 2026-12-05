@@ -20,6 +20,16 @@ from learningloop.learning.daily import DailyLearningService
 from learningloop.notifications import MailService, NotificationScheduler
 
 
+def _positive_int(value: str) -> int:
+    try:
+        number = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be a positive integer") from exc
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="learningloop")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -29,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = subparsers.add_parser("doctor", help="Inspect provider configuration")
     doctor.add_argument("--live", action="store_true", help="Run bounded real-model checks")
     cleanup = subparsers.add_parser("cleanup", help="Remove expired operational records")
-    cleanup.add_argument("--days", type=int)
+    cleanup.add_argument("--days", type=_positive_int)
     plan = subparsers.add_parser("plan", help="Inspect or generate a daily plan")
     plan_sub = plan.add_subparsers(dest="plan_command", required=True)
     plan_today = plan_sub.add_parser("today", help="Generate today's plan")
